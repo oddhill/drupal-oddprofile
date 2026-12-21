@@ -1,7 +1,7 @@
 name: "Odd Profile"
 description: "Base profile that should be used for most sites."
 type: profile
-core_version_requirement: "^11.2"
+core_version_requirement: "^11.4"
 version: "4.1"
 install:
   - admin_toolbar_links_access_filter:admin_toolbar_links_access_filter
