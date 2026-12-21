@@ -25,6 +25,7 @@
         "drupal/gin": "^5.0.16",
         "drupal/gin_login": "^2.1.5",
         "drupal/gin_toolbar": "^3.0.3",
+        "drupal/jquery_ui_autocomplete": "^2.1.0",
         "drupal/klaro": "^3.1.2",
         "drupal/linkit": "^7.1.0",
         "drupal/mail_login": "^4.2.2",

@@ -50,9 +50,6 @@ install:
   - core:workflows
   - csp:csp
   - gin_toolbar:gin_toolbar
-  - jquery_ui_autocomplete:jquery_ui_autocomplete
-  - jquery_ui_menu:jquery_ui_menu
-  - jquery_ui:jquery_ui
   - linkit:linkit
   - mail_login:mail_login
   - masquerade:masquerade

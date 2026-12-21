@@ -1,1 +1,64 @@
 <?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Odd Profile.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+
+/**
+ * Uninstall the jQuery UI modules that Module Filter 5.x depended on.
+ */
+function oddprofile_update_11001(): TranslatableMarkup {
+  // The profile no longer installs jquery_ui, jquery_ui_menu or
+  // jquery_ui_autocomplete, since Module Filter 6.x does not need them.
+  // composer.json still requires drupal/jquery_ui_autocomplete so the code is
+  // present when this runs; drop that requirement in a later release.
+  $module_handler = \Drupal::moduleHandler();
+  $module_list = \Drupal::service('extension.list.module')->getList();
+
+  $candidates = ['jquery_ui_autocomplete', 'jquery_ui_menu', 'jquery_ui'];
+  $uninstall = array_values(array_filter($candidates, [$module_handler, 'moduleExists']));
+  if (!$uninstall) {
+    return new TranslatableMarkup('The jQuery UI modules are not enabled; nothing to uninstall.');
+  }
+
+  // Keep any module that an enabled module outside this set still depends on.
+  // Repeat until stable, since keeping one module can make it a dependent
+  // that keeps another (e.g. jquery_ui_menu keeps jquery_ui).
+  $kept = [];
+  do {
+    $changed = FALSE;
+    foreach ($uninstall as $key => $name) {
+      foreach (array_keys($module_list[$name]->required_by ?? []) as $dependent) {
+        if ($module_handler->moduleExists($dependent) && !in_array($dependent, $uninstall, TRUE)) {
+          $kept[$name] = $dependent;
+          unset($uninstall[$key]);
+          $changed = TRUE;
+          break;
+        }
+      }
+    }
+  } while ($changed);
+
+  if ($uninstall) {
+    \Drupal::service('module_installer')->uninstall(array_values($uninstall), FALSE);
+  }
+
+  $messages = [];
+  if ($uninstall) {
+    $messages[] = new TranslatableMarkup('Uninstalled: @modules.', [
+      '@modules' => implode(', ', $uninstall),
+    ]);
+  }
+  foreach ($kept as $name => $dependent) {
+    $messages[] = new TranslatableMarkup('Kept @module, which @dependent depends on.', [
+      '@module' => $name,
+      '@dependent' => $dependent,
+    ]);
+  }
+  return new TranslatableMarkup(implode(' ', array_map('strval', $messages)));
+}
